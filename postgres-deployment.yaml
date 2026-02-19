@@ -3,6 +3,11 @@ kind: Deployment
 metadata:
   name: postgres
   namespace: nocobase
+  labels:
+    app: postgres
+    component: database
+    app.kubernetes.io/part-of: 'NOCOBASE'
+    app.openshift.io/runtime: postgresql
 spec:
   replicas: 1
   selector:
@@ -58,11 +63,11 @@ spec:
             periodSeconds: 30
           resources:
             requests:
-              memory: "256Mi"
-              cpu: "100m"
+              memory: "400Mi"
+              cpu: "400m"
             limits:
               memory: "512Mi"
-              cpu: "500m"
+              cpu: "700m"
       volumes:
         - name: postgres-data
           persistentVolumeClaim:

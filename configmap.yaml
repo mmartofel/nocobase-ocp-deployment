@@ -19,6 +19,6 @@ data:
   DB_PORT: "5432"
   DB_DATABASE: "nocobase"
   DB_USER: "nocobase"
-  DB_UNDERSCORED: "true"
+  DB_UNDERSCORED: "false"
   LOGGER_TRANSPORT: "console,dailyRotateFile"
   LOGGER_LEVEL: "info"

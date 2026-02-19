@@ -3,6 +3,11 @@ kind: Deployment
 metadata:
   name: nocobase
   namespace: nocobase
+  labels:
+    app: nocobase
+    component: frontend
+    app.kubernetes.io/part-of: 'NOCOBASE'
+    app.openshift.io/runtime: nodejs
 spec:
   replicas: 1
   selector:
@@ -133,11 +138,11 @@ spec:
             failureThreshold: 3
           resources:
             requests:
-              memory: "512Mi"
-              cpu: "250m"
+              memory: "700Mi"
+              cpu: "450m"
             limits:
               memory: "1Gi"
-              cpu: "500m"
+              cpu: "700m"
       volumes:
         - name: nocobase-storage
           persistentVolumeClaim:

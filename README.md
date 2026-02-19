@@ -92,6 +92,36 @@ Internet ──HTTPS──► │  OCP Route   │ (edge TLS)
 | `nocobase-pvc.yaml` | Storage for uploaded files and plugins (default: 10Gi) |
 | `postgres-pvc.yaml` | Database storage (default: 3Gi) |
 
+## Ticketing Demo
+
+NocoBase ships with no example data. This repo includes an import script that loads the official NocoBase ticket-system demo dataset into the running PostgreSQL instance.
+
+### Download the SQL archive
+
+Download the source archive from the NocoBase docs site and extract it into `ticketing/`:
+
+```bash
+curl -L https://static-docs.nocobase.com/nocobase_tts_alpha_sql_inserts_260107_01.zip \
+  -o ticketing/nocobase_tts_alpha_sql_inserts_260107_01.zip
+unzip ticketing/nocobase_tts_alpha_sql_inserts_260107_01.zip -d ticketing/
+```
+
+The extracted file (`nocobase_backup.sql`) is excluded from git via `.gitignore`.
+
+### Run the import
+
+```bash
+./ticketing/import.sh
+```
+
+The script:
+1. Scales down the `nocobase` deployment to avoid active DB connections
+2. Wipes and recreates the database
+3. Copies `ticketing/nocobase_backup.sql` into the postgres pod and imports it via `psql`
+4. Scales `nocobase` back up
+
+The script is safe to re-run — each run wipes and reimports from scratch.
+
 ## Teardown
 
 ```bash
