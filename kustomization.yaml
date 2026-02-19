@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: nocobase
+
+resources:
+  - namespace.yaml
+  - serviceaccount.yaml
+  - scc-rolebinding.yaml
+  - configmap.yaml
+  - secret.yaml
+  - postgres-pvc.yaml
+  - postgres-deployment.yaml
+  - postgres-service.yaml
+  - nocobase-pvc.yaml
+  - nocobase-deployment.yaml
+  - nocobase-service.yaml
+  - nocobase-route.yaml

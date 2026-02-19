@@ -1,0 +1,18 @@
+# Grants the 'nocobase' ServiceAccount permission to run as any UID (including root).
+# The nocobase/nocobase container image runs as root by default, which OpenShift
+# blocks under the default 'restricted' SCC. This binding assigns the 'anyuid' SCC.
+#
+# Requires cluster-admin or a role with 'use' verb on the anyuid SCC to apply.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: nocobase-anyuid
+  namespace: nocobase
+subjects:
+  - kind: ServiceAccount
+    name: nocobase
+    namespace: nocobase
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: system:openshift:scc:anyuid

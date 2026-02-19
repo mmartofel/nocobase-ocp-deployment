@@ -1,0 +1,144 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nocobase
+  namespace: nocobase
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nocobase
+  template:
+    metadata:
+      labels:
+        app: nocobase
+    spec:
+      serviceAccountName: nocobase   # requires anyuid SCC (see scc-rolebinding.yaml)
+      initContainers:
+        # Wait for PostgreSQL to be ready before starting NocoBase
+        - name: wait-for-postgres
+          image: registry.redhat.io/rhel9/postgresql-16:latest
+          command:
+            - /bin/sh
+            - -c
+            - |
+              until psql -h postgres -U $POSTGRESQL_USER -d $POSTGRESQL_DATABASE -c "SELECT 1"; do
+                echo "Waiting for PostgreSQL..."
+                sleep 5
+              done
+          env:
+            - name: POSTGRESQL_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: POSTGRESQL_USER
+            - name: POSTGRESQL_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: POSTGRESQL_DATABASE
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nocobase-secret
+                  key: POSTGRESQL_PASSWORD
+      containers:
+        - name: nocobase
+          image: nocobase/nocobase:latest
+          ports:
+            - containerPort: 13000
+              name: http
+          env:
+            - name: TZ
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: TZ
+            - name: APP_ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: APP_ENV
+            - name: APP_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: APP_PORT
+            - name: DB_DIALECT
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_DIALECT
+            - name: DB_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_HOST
+            - name: DB_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_PORT
+            - name: DB_DATABASE
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_DATABASE
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_USER
+            - name: DB_UNDERSCORED
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: DB_UNDERSCORED
+            - name: LOGGER_TRANSPORT
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: LOGGER_TRANSPORT
+            - name: LOGGER_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: nocobase-config
+                  key: LOGGER_LEVEL
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: nocobase-secret
+                  key: APP_KEY
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nocobase-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: nocobase-storage
+              mountPath: /app/nocobase/storage
+          readinessProbe:
+            httpGet:
+              path: /api/__health_check
+              port: 13000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /api/__health_check
+              port: 13000
+            initialDelaySeconds: 60
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+      volumes:
+        - name: nocobase-storage
+          persistentVolumeClaim:
+            claimName: nocobase-pvc

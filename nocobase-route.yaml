@@ -1,0 +1,20 @@
+# OpenShift Route with edge TLS termination.
+# Leave 'host' empty to let OpenShift auto-generate:
+#   nocobase-nocobase.<cluster-apps-domain>
+# Or set it explicitly:
+#   host: nocobase.apps.example.com
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: nocobase
+  namespace: nocobase
+spec:
+  # host: nocobase.apps.example.com
+  to:
+    kind: Service
+    name: nocobase
+  port:
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
